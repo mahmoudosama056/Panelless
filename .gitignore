@@ -12,3 +12,7 @@ venv/
 *.key
 id_rsa*
 *.ppk
+
+# Local-only files
+index.html
+/1

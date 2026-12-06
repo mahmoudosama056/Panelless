@@ -39,14 +39,6 @@ py -m pip install --upgrade pip
 py -m pip install --upgrade pyinstaller -r requirements.txt
 if errorlevel 1 goto :fail
 
-echo Checking the embedded license verification key...
-py -c "from license_public_key import PUBLIC_KEY_B64; raise SystemExit(0 if PUBLIC_KEY_B64 else 1)"
-if errorlevel 1 (
-    echo ERROR: Licensing is not configured. Run license_admin.py init, then rebuild.
-    pause
-    exit /b 1
-)
-
 echo.
 echo [2/3] Building the exe (1-3 minutes)...
 py -m PyInstaller --noconfirm --clean --onefile --windowed ^

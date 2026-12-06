@@ -71,7 +71,7 @@ except Exception:
     pass
 
 APP_NAME = "Panelless"
-__version__ = "1.0.2"
+__version__ = "2.0.0"
 DONATE_URL = "https://paypal.me/MahmoudOsama657"
 TELEGRAM_URL = "https://t.me/panelless0"
 TELEGRAM_CHANNEL_URL = "https://t.me/Panelless1"

@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-07
+### Changed
+- **Panelless is now completely free and open source (MIT).** The 30-day trial and activation codes are gone.
+- Accounts made by **Add website** use `/bin/bash` and the home `/var/www/<user>/data`, like FASTPANEL accounts.
+### Added
+- **Delete website**: removes the site's Nginx config and files, and optionally its Linux user.
+### Fixed
+- Website creation on FASTPANEL servers: configs are named `<domain>.conf`, listen on the server's specific IPs,
+  missing `sites-available` / `sites-enabled` folders are created, and creation fails cleanly if Nginx does not
+  load the new site.
+
 ## [1.2.0] - 2026-11-24
 ### Added
 - **Download** button: a file is saved as is (with progress), several files go into a chosen folder

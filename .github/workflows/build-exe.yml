@@ -21,9 +21,6 @@ jobs:
       - name: Install dependencies
         run: pip install pyinstaller -r requirements.txt
 
-      - name: Verify the license public key is configured
-        run: python -c "from license_public_key import PUBLIC_KEY_B64; assert PUBLIC_KEY_B64, 'Run license_admin.py init and commit license_public_key.py before building.'"
-
       - name: Build
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed

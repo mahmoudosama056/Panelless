@@ -16,3 +16,6 @@ id_rsa*
 # Local-only files
 index.html
 /1
+license_*.py
+tests/test_activation_ui.py
+tests/test_license_manager.py

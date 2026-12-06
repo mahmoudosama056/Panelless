@@ -1,5 +1,5 @@
 #define MyAppName "Panelless"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "Panelless"
 #define MyAppExeName "Panelless.exe"
 

@@ -48,13 +48,12 @@ Dark and light themes, adjustable editor font.
 Download `Panelless-Setup.exe` from the [Releases](../../releases) page and run it to install Panelless
 for your Windows user account. You can also download `Panelless.exe` to run the portable version without
 installing it. Windows SmartScreen may warn about an unsigned app - choose *More info → Run anyway*.
-The first 30 days are free and do not require an activation code. After that, enter a valid activation code
-to continue using the app.
+Panelless is completely free and open source: no trial, no activation code, no limits.
 
 ### From source (any OS)
 ```bash
-git clone https://github.com/<your-username>/panelless.git
-cd panelless
+git clone https://github.com/mahmoudosama056/Panelless.git
+cd Panelless
 pip install -r requirements.txt
 python panelless.py
 ```
@@ -65,26 +64,8 @@ Requires Python 3.9+ with Tk (included in the official Windows and macOS install
 Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `build_exe.bat` to build both the portable
 executable and `dist/Panelless-Setup.exe`.
 
-The command-line workflow is also available. Before distributing a licensed build, generate its signing keys once:
-```powershell
-python license_admin.py init --private-key "$env:USERPROFILE\.panelless-licensing\signing-key.pem"
-```
-Keep the encrypted private key and its passphrase offline and out of the repository. The command writes only
-the public key to `license_public_key.py`; commit that public key before building. Build with `build_exe.bat`
-or push a tag such as `v1.0.0` to let GitHub Actions build and publish the app.
-
-After the 30-day trial, the app shows a device ID on its activation screen. Run `python license_admin.py`, then
-enter that device ID and the license duration in days. The activation code is printed in the terminal. The
-script uses the encrypted private key at
-`~/.panelless-licensing/signing-key.pem` (on Windows, under your user profile). The first time, it asks for the
-key passphrase and saves it encrypted with Windows DPAPI for your Windows account; later runs do not ask again.
-On other operating systems, it asks for the passphrase each time.
-To choose a different key location or save the code to a file, use the command-line options:
-```powershell
-python license_admin.py issue --private-key "$env:USERPROFILE\.panelless-licensing\signing-key.pem" --machine-id DEVICE_ID --days 30
-```
-Send the resulting activation code to the user. The app verifies the Ed25519 signature locally, binds the code
-to that device, and blocks use after expiry. No activation server or network request is used.
+To publish a release, push a tag such as `v2.0.0`; GitHub Actions builds both files and attaches them
+to the release.
 
 ## Login and permissions
 
@@ -96,14 +77,8 @@ to that device, and blocks use after expiry. No activation server or network req
 
 ## Important notes
 
-- Offline activation codes are signed and device-bound, and the app detects basic system-clock rollback. No
-  offline scheme can fully prevent an administrator from patching the app, restoring system state, or changing
-  the clock; use online server-side verification if strong revocation or anti-tamper enforcement is required.
-- The app starts a 30-day offline trial on first launch. Trial state is saved in the current user's home
-  directory and checks for basic system-clock rollback. As with any offline trial, deleting or restoring local
-  application state can reset it. Do not ship the signing private key with the app.
 - Website creation currently targets the standard Ubuntu/Debian Nginx layout. The domain must already be
-  registered and its DNS must be pointed to the server manually. It creates a restricted Linux account and
+  registered and its DNS must be pointed to the server manually. It creates a Linux account (`/bin/bash`, home `/var/www/<user>/data`) and
   static Nginx site; PHP-FPM, databases, and SSL certificates are not provisioned by this action.
 - Changes are applied directly to the operating system. A hosting panel keeps its own database and will not
   know about users or databases created or removed with Panelless.

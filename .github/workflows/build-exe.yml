@@ -1,0 +1,55 @@
+name: Build Windows EXE
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyinstaller -r requirements.txt
+
+      - name: Verify the license public key is configured
+        run: python -c "from license_public_key import PUBLIC_KEY_B64; assert PUBLIC_KEY_B64, 'Run license_admin.py init and commit license_public_key.py before building.'"
+
+      - name: Build
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name Panelless --collect-submodules paramiko
+          --collect-all imageio_ffmpeg panelless.py
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $compiler)) { throw "Inno Setup 6 compiler not found: $compiler" }
+          & $compiler Panelless.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Panelless-windows
+          path: |
+            dist/Panelless.exe
+            dist/Panelless-Setup.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Panelless.exe
+            dist/Panelless-Setup.exe
+          generate_release_notes: true

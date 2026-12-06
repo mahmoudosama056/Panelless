@@ -61,7 +61,8 @@ try:  # optional: image / video preview
 except ImportError:
     Image = ImageOps = ImageTk = None
 
-from site_provisioning import SiteSetupError, build_site_setup_script, validate_site_identity
+from site_provisioning import (SiteSetupError, build_site_delete_script, build_site_setup_script,
+                               validate_site_identity)
 
 try:  # sharper text on Windows
     import ctypes
@@ -1792,6 +1793,8 @@ class App(tk.Tk):
         ttk.Label(head, text="① Choose a site", style="Head.TLabel").pack(side="left")
         ttk.Button(head, text="＋ Add website", style="Small.TButton",
                    command=self.create_website).pack(side="right", padx=(4, 0))
+        ttk.Button(head, text="🗑 Delete", style="Small.TButton",
+                   command=self.delete_website).pack(side="right", padx=(4, 0))
         ttk.Button(head, text="Custom path", style="Small.TButton", command=self.add_manual_site).pack(side="right")
         ttk.Button(head, text="↻", style="Small.TButton", width=3, command=self.load_sites).pack(side="right", padx=4)
         self.v_filter = tk.StringVar()
@@ -1943,11 +1946,11 @@ class App(tk.Tk):
             ok_text="Создать сайт" if ru else "Create website",
             note=(
                 "Домен должен быть зарегистрирован заранее; DNS настраивается вручную. Создаётся "
-                "ограниченный Linux-пользователь без SSH shell и базовая статическая конфигурация Nginx. "
+                "Linux-пользователь с /bin/bash (home: /var/www/<user>/data) и базовая статическая конфигурация Nginx. "
                 "PHP, база данных и SSL этим действием не создаются."
                 if ru else
-                "The domain must already be registered; configure its DNS manually. Creates a restricted "
-                "Linux account with no SSH shell and a basic static Nginx site. PHP, database and SSL are "
+                "The domain must already be registered; configure its DNS manually. Creates a Linux "
+                "account with /bin/bash (home: /var/www/<user>/data) and a basic static Nginx site. PHP, database and SSL are "
                 "not created by this action."
             ),
         )
@@ -1969,6 +1972,41 @@ class App(tk.Tk):
             timeout=90,
             busy=f"Creating website {domain}...",
         )
+
+    def delete_website(self):
+        sel = self.site_list.curselection()
+        if not sel:
+            messagebox.showinfo("Delete website", "Choose a site in the list first.")
+            return
+        path = self.sites[self.site_list.get(sel[0])]
+        parts = path.strip("/").split("/")
+        # Panelless layout: /var/www/<user>/data/www/<domain>
+        if len(parts) != 6 or parts[:2] != ["var", "www"] or parts[3:5] != ["data", "www"]:
+            messagebox.showerror("Delete website", "Only websites created with \"Add website\" can be deleted here.")
+            return
+        username, domain = parts[2], parts[5]
+        try:
+            domain, username = validate_site_identity(domain, username)
+        except SiteSetupError as error:
+            messagebox.showerror("Delete website", str(error))
+            return
+        if not (self.is_root or self.has_sudo):
+            messagebox.showerror("Delete website", "Reconnect as root or as a user with sudo privileges.")
+            return
+        r = self.form("Delete website",
+                      [("user", f"Also delete the Linux user '{username}' and its home folder", True, "check")],
+                      ok_text="Continue", danger=True,
+                      note=f"Removes the Nginx site for {domain} and deletes all files in {path}.")
+        if not r:
+            return
+        if not self.confirm_typed("Confirm deletion", "This cannot be undone.", domain):
+            return
+        script = build_site_delete_script(domain, username, delete_user=bool(r["user"]))
+        if self.site_root == path:
+            self.site_root = None
+            self.tree.delete(*self.tree.get_children())
+        self.do_cmd("sh -c " + shlex.quote(script), f"Website {domain} deleted",
+                    then=self.load_sites, timeout=90, busy=f"Deleting website {domain}...")
 
     def on_site_select(self, _e=None):
         sel = self.site_list.curselection()
